@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-- **Fase:** 0, en curso. El proyecto funciona y pasa las pruebas en local.
-- **Falta para cerrar el bloque 0:** crear el repositorio en GitHub, publicar y que Juan Camilo mueva el rectángulo en su celular.
+- **Fase:** 0 terminada el 25 de diciembre de 2026. Juan Camilo movió el rectángulo en su celular desde https://juancamilo492.github.io/doppelganger/.
 - **Sigue:** bloque 1a, en otra conversación.
+- **Sin comprobar:** Safari en iPhone. No se anotó con qué celular y navegador se probó.
 
 Cada fase termina con algo que se puede jugar o comprobar. No se empieza una sin cerrar la anterior.
 
@@ -40,7 +40,7 @@ Si un bloque se alarga, se parte en dos y se anota aquí.
 - [x] Crear el proyecto con Vite, TypeScript y Phaser 4.3
 - [x] Copiar a `.claude/skills/` las skills útiles de `node_modules/phaser/skills/`: `phaser4-core`, `game-setup-and-config`, `scale-and-responsive`, `scenes`, `loading-assets`, `physics-arcade`, `tilemaps`, `input-keyboard-mouse-touch`, `animations`, `audio-and-sound`, `cameras`, `particles`, `tweens`
 - [x] Configurar Vitest y Playwright
-- [ ] Elegir dónde publicar y dejarlo automático. Elegido GitHub Pages y configurado; falta la primera publicación
+- [x] Elegir dónde publicar y dejarlo automático: GitHub Pages
 - [x] Agregar los comandos a `CLAUDE.md`
 
 **Termina cuando:** un rectángulo se mueve en el celular de Juan Camilo desde un enlace público.
