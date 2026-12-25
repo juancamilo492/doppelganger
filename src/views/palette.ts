@@ -1,0 +1,20 @@
+/** Colores provisionales de la Fase 1. El arte final los reemplaza. */
+export const PALETTE = {
+  background: 0x1b1326,
+  ground: 0x4a3f5c,
+  groundEdge: 0x7d6c94,
+  platform: 0x9c7a4d,
+  bonfire: 0xf2a541,
+  log: 0x6b4a2f,
+  king: 0x3f7fd1,
+  crown: 0xf7d354,
+  blade: 0xf4e9d8,
+  person: 0xc9302c,
+  fallen: 0x8f2a2a,
+  dead: 0x4d2226,
+  dummy: 0xb08a5a,
+  warning: 0xffe066,
+  stunned: 0x7f8c8d,
+  heart: 0xe4405f,
+  text: '#f4e9d8',
+} as const;

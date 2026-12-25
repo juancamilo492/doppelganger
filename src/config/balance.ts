@@ -70,9 +70,3 @@ export const TOUCH = {
   jump: { right: 52, bottom: 48, radius: 28, zone: 46 },
   strike: { right: 122, bottom: 36, radius: 21, zone: 36 },
 } as const;
-
-/** Rectángulo de prueba de la Fase 0. */
-export const TEST_RECTANGLE = {
-  width: 64,
-  height: 64,
-} as const;

@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
-import { VIEW } from './config/balance';
-import { TouchTestScene } from './scenes/TouchTestScene';
+import { KING, PHYSICS, VIEW } from './config/balance';
+import { jumpMotion } from './core/jump';
+import { LevelScene } from './scenes/LevelScene';
+import { PauseScene } from './scenes/PauseScene';
+import { ReplayScene } from './scenes/ReplayScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -13,10 +16,17 @@ const game = new Phaser.Game({
     height: VIEW.height,
   },
   input: {
-    // Sin esto Phaser solo sigue un dedo, y no se podría mover y saltar a la vez.
-    activePointers: 2,
+    // Phaser solo sigue un dedo por defecto. Dos para mover y saltar, y uno más para golpear sin soltar el salto.
+    activePointers: 3,
   },
-  scene: [TouchTestScene],
+  physics: {
+    default: 'arcade',
+    arcade: {
+      fps: PHYSICS.stepsPerSecond,
+      gravity: { x: 0, y: jumpMotion(KING.jumpHeight, KING.jumpDuration).gravity },
+    },
+  },
+  scene: [LevelScene, ReplayScene, PauseScene],
 });
 
 // Solo en desarrollo: Playwright no puede leer un canvas, así que consulta el juego por aquí.
