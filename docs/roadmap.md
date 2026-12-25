@@ -4,10 +4,11 @@
 
 - **Fase:** 1. La Fase 0 terminó el 25 de diciembre de 2026.
 - **Bloque 1a:** terminado. Juan Camilo lo probó en un celular Vivo con Chrome: mueve y salta con dos dedos a la vez, el desvío se siente justo y los botones casi no tapan el camino.
-- **Sigue:** bloque 1b, en otra conversación.
+- **Bloque 1b:** programado y probado en PC y en celular simulado. **Falta** que Juan Camilo lo juegue en su celular y haga la prueba A, con la guía de `docs/prueba-a.md`.
+- **Sigue:** la prueba A. El bloque 1c no empieza sin su resultado.
 - **Sin comprobar:** Safari en iPhone y una pantalla de 120 Hz. Tampoco se ha comparado `pixelArt` con `smoothPixelArt`: con rectángulos no dice mucho, y se hace cuando haya sprites.
 
-Para jugar: https://juancamilo492.github.io/doppelganger/ abre el bosque. La sala de práctica está en `?nivel=practica`.
+Para jugar: https://juancamilo492.github.io/doppelganger/ abre el bosque. La sala de práctica está en `?nivel=practica`, y sirve para probar varios heridos a la vez.
 
 Cada fase termina con algo que se puede jugar o comprobar. No se empieza una sin cerrar la anterior.
 
@@ -65,8 +66,8 @@ Construir en este orden:
 - [x] Rey: mover, saltar, herir, matar manteniendo oprimido y desviar
 - [x] Controles táctiles y de teclado, con pausa automática
 - [x] Grabación del recorrido
-- [ ] Fase del ídolo: fantasma al doble de velocidad, relojes, curación e interponerse
-- [ ] Las dos miradas
+- [x] Fase del ídolo: fantasma al doble de velocidad, relojes, curación e interponerse
+- [x] Las dos miradas
 - [ ] **Prueba A con 2 o 3 personas, antes de seguir**
 - [ ] Sombra, deuda y gloria
 - [ ] Un atacante real, para que haya algo que distinguir. Usa `core/attack.ts` y reemplaza al muñeco de práctica

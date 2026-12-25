@@ -2,6 +2,22 @@
 
 Registro de lo que se decidió y por qué. Lo nuevo va arriba. Una decisión que cambia no se borra: se marca como reemplazada.
 
+## 2026-12-25. Cómo funciona la fase del ídolo en el bloque 1b
+
+**Decidió:** Juan Camilo aprobó el plan propuesto por Claude.
+
+- **El fantasma espera al jugador**, máximo 4 segundos. El ídolo vuela a 200 px/s y el fantasma corre a 192. En una simulación del bosque, con un rey que corre sin parar, tardar 2 segundos en empezar ya impedía curar al cazador.
+- **Curar a tiempo salva del golpe mortal.** Interponerse queda para cuando el golpe llega a mitad de la curación. Costo: matar despacio se puede reparar sin gastar la protección.
+- **El cierre es una frase según lo peor que pasó**, sin conteo, porque el juego no muestra puntaje. La fogata con puestos la reemplaza en el 1c.
+- **El bosque no cambia** y sigue con una sola persona. Varios heridos se prueban en la sala de práctica: si el rey corre, un ídolo casi perfecto salva a dos de tres.
+
+Detalles que definió Claude al programar, y que Juan Camilo puede cambiar:
+
+- La curación debe terminar antes que el reloj. Si el reloj se detuviera al curar, en la sala de práctica se salvarían los tres y no habría que escoger.
+- Los empates favorecen al jugador, y alejarse cancela la curación.
+- El alcance para curar es de 40 px. Con 28, poner el dedo sobre la cabeza del herido dejaba al ídolo por fuera.
+- La leña que cada cazador lleva a la espalda parece púas en la mirada del rey. El gorro rojo se reserva para Tomás.
+
 ## 2026-12-25. Cómo se comporta el rey en el bloque 1a
 
 **Decidió:** Juan Camilo aprobó el plan propuesto por Claude.

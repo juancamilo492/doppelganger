@@ -14,6 +14,7 @@ Proyecto personal y gratuito de Juan Camilo. No se comercializa.
 | Historia, personas, mecánicas, controles, balance, niveles | `docs/diseno.md` |
 | Código, estructura, rendimiento, pruebas | `docs/arquitectura.md` |
 | Sprites, tiles, sonido, música, licencias | `docs/arte-y-sonido.md` |
+| Prueba A con personas | `docs/prueba-a.md` |
 | Por qué se eligió algo | `docs/decisiones.md` |
 | Herramientas de IA, precios, fuentes | `docs/investigacion-2026-12.md` |
 

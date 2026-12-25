@@ -117,8 +117,10 @@ Llegar a la fogata. El nivel 1 dura unos 20 segundos; los demás, entre 30 y 60.
 El mismo nivel, visto como es. **El fantasma del rey repite tu recorrido al doble de velocidad.**
 
 - El ídolo vuela libre, atraviesa todo y no muere.
-- Cada herido tiene un **reloj de 2,5 s** desde que el fantasma lo golpea. Curarlo toma 1 s a su lado.
+- **El fantasma espera** a que muevas al ídolo, máximo 4 segundos. Corre casi tan rápido como él vuela, así que un retraso al empezar no se recupera.
+- Cada herido tiene un **reloj de 2,5 s** desde que el fantasma lo golpea. Curarlo toma 1 s a su lado, y debe terminar antes que el reloj. Alejarse cancela la curación. Se cura a uno a la vez.
 - Si no alcanzas, queda herido. Si el rey lo mató, muere cuando llega ese momento de la grabación.
+- **Quien ya fue curado está a salvo:** si el golpe mortal llega después, el fantasma golpea al aire. Por eso una muerte lenta se puede evitar sin interponerse.
 - **Interponerse:** una vez por nivel, si el ídolo está curando a alguien cuando llega el golpe mortal, lo detiene y la persona se salva. El ídolo queda agrietado. Es su "hasta cierto punto".
 - En el recorrido se ven los recuerdos de los cofres abiertos y qué hacía cada persona.
 - Flechas en el borde señalan a los heridos fuera de pantalla.
@@ -137,6 +139,8 @@ Se simuló un ídolo que juega perfecto, con heridos en lugares al azar:
 Una persona jugará peor que esa simulación. Para que haya que escoger, un nivel necesita **3 personas o más**, y algunas juntas.
 
 ### 3. La fogata
+
+*Hasta el bloque 1c, el cierre es provisional: la cámara va a la fogata y una frase dice lo peor que pasó ("Todos siguen en pie", "Alguien quedó herido" o "Alguien murió").*
 
 No muestra puntaje. Se sientan quienes siguen vivos, el herido llega cojeando y el muerto deja un puesto vacío. El ídolo dice una frase.
 
@@ -256,7 +260,7 @@ Es **un solo final**, distinto para cada quien. No hay final "bueno" y "malo" co
 | Mover al rey | Arrastrar el pulgar en la mitad izquierda | A/D o flechas | Stick o cruceta |
 | Saltar | Botón grande a la derecha | Espacio | X (PS) / A (Xbox) |
 | Golpear, desviar o matar (mantener) | Botón menor a la derecha | J o clic izquierdo | Cuadrado / X |
-| Mover al ídolo | Arrastrar el dedo por la pantalla | WASD, flechas o mouse | Stick |
+| Mover al ídolo | Dejar el dedo apoyado: vuela hacia él | WASD, flechas o mouse | Stick |
 
 Desde el prototipo:
 
@@ -266,6 +270,7 @@ Desde el prototipo:
 - Zonas táctiles más grandes que el botón dibujado.
 - **Pausa automática** si entra una llamada, se cambia de aplicación o el celular queda vertical. Se sigue con un toque.
 - La palanca nace donde se apoya el pulgar y lo sigue si se aleja.
+- El ídolo queda 24 px por encima del dedo, para que no lo tape. La cámara solo se mueve cuando él sale de la zona central.
 - El mando se agrega en el bloque 2b.
 
 ## Valores iniciales
@@ -286,6 +291,8 @@ Cuadrícula de 16 px y vista base de 480 × 270 (30 × 17 casillas).
 | Velocidad del fantasma | 2 veces la del rey |
 | Reloj de cada herido | 2,5 s |
 | Tiempo de curación | 1 s |
+| Distancia para curar | 40 px (2,5 casillas) |
+| Espera máxima del fantasma | 4 s |
 
 ## Compartir
 

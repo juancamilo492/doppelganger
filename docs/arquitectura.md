@@ -1,6 +1,6 @@
 # Arquitectura
 
-Este documento describe lo construido hasta el bloque 1a y lo planeado. En la lista de carpetas, lo que falta lleva el bloque que lo crea. Si el código termina siendo distinto, corrige este documento.
+Este documento describe lo construido hasta el bloque 1b y lo planeado. En la lista de carpetas, lo que falta lleva el bloque que lo crea. Si el código termina siendo distinto, corrige este documento.
 
 ## Stack
 
@@ -37,13 +37,14 @@ src/
     boxes.ts         Rectángulos y alcance del golpe
     recording.ts     Grabar y leer recorridos
     level.ts         Leer y validar niveles
-    healing.ts       (1b) Relojes, curación e interponerse
+    healing.ts       Relojes, curación e interponerse
+    flight.ts        Vuelo del ídolo y flechas del borde
     debt.ts          (1c) Deuda y sombra que corresponde
     people.ts        (1c) Qué le pasó a cada persona con nombre
-  entities/          Rey, personas y muñeco de práctica. (1b) Ídolo. (1c) Atacante, serpiente y sombra
-  views/             Cómo se dibuja cada cosa. (1b) Las dos miradas
+  entities/          Rey, personas y muñeco de práctica. (1c) Atacante, serpiente y sombra
+  views/             Cómo se dibuja cada cosa, con las dos miradas
   input/             Convierte táctil, teclado y mouse en acciones. (2b) Mando
-  scenes/            Rey, repetición y pausa. (1b) Ídolo. (1c) Fogata. (2b) Menú y viñetas
+  scenes/            Rey, ídolo y pausa. (1c) Fogata. (2b) Menú y viñetas
 levels/              Niveles en texto (.txt)
 public/assets/       Imágenes, sonido y fuentes
 tests/
@@ -87,7 +88,9 @@ Si más adelante hace falta decoración detallada, se evalúa Tiled, que Phaser 
 
 Cada persona es **una sola entidad** con un comportamiento. La mirada solo cambia cómo se dibuja y vive en `views/`. Así es imposible que la silueta actúe distinto a la persona, que es la regla central del diseño.
 
-La mirada recibe la fase, el nivel y el daño total, y decide qué dibujar. Lo mismo aplica al escenario y a los cofres.
+`views/PersonViews.ts` tiene las dos: `SilhouetteView` para el rey y `PersonView` para el ídolo. Reciben el mismo `ActorFrame`, así que tiemblan y caen igual. `views/gaze.ts` cambia los colores del lugar.
+
+Por ahora la mirada solo depende de la fase. Más adelante recibirá también el nivel y el daño total, y se aplicará a los cofres.
 
 ### 4. Las personas con nombre tienen memoria
 
@@ -102,6 +105,7 @@ Las entidades no saben de teclas ni de dedos. `input/` entrega `moveX`, `jump`, 
 Encontrados en el código de Phaser 4.3.0 durante el bloque 1a:
 
 - **`blocked` se limpia una vez por cuadro**, no por paso. Si un cuadro trae dos pasos, el rey seguiría "en el suelo" al despegar. Por eso `King` también mira la velocidad.
+- **La cámara y el dedo**: si la cámara siguiera al ídolo todo el tiempo, el punto bajo el dedo se alejaría a la misma velocidad y nunca llegaría. Por eso hay una zona central (`setDeadzone`) donde la cámara no se mueve.
 - **Plataformas que se atraviesan**: si los pies quedan dentro de la casilla al empezar a caer, Phaser sube el cuerpo de un tirón. `LevelScene.canLand` exige venir por encima.
 - **Perder el foco no detiene la escena**; ocultar la página sí. La pausa escucha los dos avisos.
 
@@ -130,6 +134,8 @@ Tomados de las skills oficiales:
 En desarrollo, el juego expone su estado en `window.__game` para que Playwright lo consulte, porque el contenido de un canvas no se puede leer como una página normal. No va en la versión publicada, y una prueba lo comprueba.
 
 Las pruebas que exigen puntería usan `perform` (`tests/e2e/support.ts`), que cuenta en pasos de la física. Esperar desde Playwright llega tarde si el equipo está cargado, y falla sin motivo.
+
+Las del ídolo usan `guideIdol`, que acompaña al fantasma y va hacia cada herido. Playwright no graba la pantalla: en un canvas cuesta tanto que el juego corría en cámara lenta y las pruebas tardaban el doble.
 
 Playwright corre en Chromium. Simula un celular Android, pero no reemplaza a Safari de iPhone, que se revisa a mano.
 
