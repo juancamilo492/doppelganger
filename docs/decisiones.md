@@ -2,6 +2,18 @@
 
 Registro de lo que se decidió y por qué. Lo nuevo va arriba. Una decisión que cambia no se borra: se marca como reemplazada.
 
+## 2026-12-25. GitHub Pages para publicar
+
+**Decidió:** Juan Camilo, por recomendación de Claude.
+
+- Código, pruebas y publicación quedan en un solo lugar, con una cuenta que ya existe.
+- Cloudflare Pages tiene vistas previas por rama, pero su documentación ya recomienda empezar los sitios nuevos en Workers.
+- El límite sugerido es de 100 GB al mes: unas 20.000 primeras cargas con la meta de 5 MB.
+
+**Costo:** en el plan gratis el repositorio debe ser público, así que la historia y el final en `docs/` se pueden leer. El brief original queda fuera de Git por sus sprites sin licencia conocida, y los commits usan el correo `noreply` de GitHub.
+
+**Se revisa si** hace falta código privado. La compilación son archivos estáticos con rutas relativas y se puede mudar sin cambiar el juego.
+
 ## 2026-12-25. Diseño revisado tras la crítica de cinco revisores
 
 **Decidió:** Juan Camilo aprobó la versión propuesta por Claude.

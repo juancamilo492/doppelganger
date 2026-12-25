@@ -2,8 +2,9 @@
 
 ## Estado actual
 
-- **Fase:** antes de la Fase 0. Diseño revisado y aprobado, sin código.
-- **Sigue:** bloque 0, preparar el proyecto.
+- **Fase:** 0, en curso. El proyecto funciona y pasa las pruebas en local.
+- **Falta para cerrar el bloque 0:** crear el repositorio en GitHub, publicar y que Juan Camilo mueva el rectángulo en su celular.
+- **Sigue:** bloque 1a, en otra conversación.
 
 Cada fase termina con algo que se puede jugar o comprobar. No se empieza una sin cerrar la anterior.
 
@@ -28,7 +29,6 @@ Si un bloque se alarga, se parte en dos y se anota aquí.
 
 | Decisión | Cuándo | Quién |
 | --- | --- | --- |
-| Cloudflare Pages o GitHub Pages | Bloque 0 | Juan Camilo, con recomendación |
 | Paquete CC0, cuadrícula y paleta | Bloque 2a | Juan Camilo, con opciones a la vista |
 | Presupuesto para arte y música | Al empezar la Fase 3 | Juan Camilo |
 | Detalles del nivel 6 y del final | Bloque 3d, según el prototipo | Los dos |
@@ -36,12 +36,12 @@ Si un bloque se alarga, se parte en dos y se anota aquí.
 
 ## Fase 0. Preparar el proyecto
 
-- [ ] Iniciar Git, con `.gitignore`
-- [ ] Crear el proyecto con Vite, TypeScript y Phaser 4.3
-- [ ] Copiar a `.claude/skills/` las skills útiles de `node_modules/phaser/skills/`: `phaser4-core`, `game-setup-and-config`, `scale-and-responsive`, `scenes`, `loading-assets`, `physics-arcade`, `tilemaps`, `input-keyboard-mouse-touch`, `animations`, `audio-and-sound`, `cameras`, `particles`, `tweens`
-- [ ] Configurar Vitest y Playwright
-- [ ] Elegir dónde publicar y dejarlo automático
-- [ ] Agregar los comandos a `CLAUDE.md`
+- [x] Iniciar Git, con `.gitignore`
+- [x] Crear el proyecto con Vite, TypeScript y Phaser 4.3
+- [x] Copiar a `.claude/skills/` las skills útiles de `node_modules/phaser/skills/`: `phaser4-core`, `game-setup-and-config`, `scale-and-responsive`, `scenes`, `loading-assets`, `physics-arcade`, `tilemaps`, `input-keyboard-mouse-touch`, `animations`, `audio-and-sound`, `cameras`, `particles`, `tweens`
+- [x] Configurar Vitest y Playwright
+- [ ] Elegir dónde publicar y dejarlo automático. Elegido GitHub Pages y configurado; falta la primera publicación
+- [x] Agregar los comandos a `CLAUDE.md`
 
 **Termina cuando:** un rectángulo se mueve en el celular de Juan Camilo desde un enlace público.
 

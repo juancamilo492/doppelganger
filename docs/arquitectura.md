@@ -1,6 +1,6 @@
 # Arquitectura
 
-Este documento describe lo planeado. El código todavía no existe; se crea en la Fase 0. Si el código termina siendo distinto, corrige este documento.
+Este documento describe lo planeado. De la Fase 0 existen el arranque, una escena de prueba (`scenes/TouchTestScene.ts`), `core/bounds.ts`, `config/` y las pruebas; lo demás se crea en cada bloque. Si el código termina siendo distinto, corrige este documento.
 
 ## Stack
 
@@ -12,7 +12,7 @@ Este documento describe lo planeado. El código todavía no existe; se crea en l
 | Pruebas de lógica | Vitest | Probar `src/core/` sin abrir el juego |
 | Pruebas en navegador | Playwright | Abrir el juego, simular entradas y tomar capturas |
 
-Las versiones exactas quedan fijas en `package.json`. Phaser se actualiza a propósito, no de paso.
+Las versiones exactas quedan fijas en `package.json`. Phaser se actualiza a propósito, no de paso. Phaser 4.3.0, Vite 8.4.6, TypeScript 7.1.2, Vitest 5.1.2 y Playwright 1.66.1 se comprobaron juntas el 25 de diciembre de 2026, sin `skipLibCheck`.
 
 La plantilla oficial `phaserjs/template-vite-ts` sirve de referencia, pero al 24 de diciembre de 2026 trae Phaser 4.0.0, Vite 6 y TypeScript 5.7. Se parte de cero con versiones actuales.
 
@@ -25,6 +25,7 @@ src/
     balance.ts       Todos los números ajustables
     texts.ts         Todos los textos visibles
   core/              Lógica pura. No importa Phaser
+    bounds.ts        Mantener una caja dentro de un área
     debt.ts          Deuda y sombra que corresponde
     people.ts        Qué le pasó a cada persona con nombre
     recording.ts     Grabar y leer recorridos
@@ -109,7 +110,9 @@ Tomados de las skills oficiales de Phaser 4.3.0:
 - **Playwright**: que el juego abra sin errores en consola, en tamaño de PC y de celular, y que se pueda terminar el nivel 1.
 - **A mano, en celular real**: comodidad, ritmo y diversión. Ninguna prueba automática reemplaza esto.
 
-En desarrollo, el juego expone su estado en `window.__game` para que Playwright lo consulte, porque el contenido de un canvas no se puede leer como una página normal. No va en la versión publicada.
+En desarrollo, el juego expone su estado en `window.__game` para que Playwright lo consulte, porque el contenido de un canvas no se puede leer como una página normal. No va en la versión publicada, y una prueba lo comprueba.
+
+Playwright corre en Chromium. Simula un celular Android, pero no reemplaza a Safari de iPhone, que se revisa a mano.
 
 ## Guardado
 
@@ -119,6 +122,7 @@ En desarrollo, el juego expone su estado en `window.__game` para que Playwright 
 
 El resultado son archivos estáticos.
 
-- **Pruebas y enlace directo**: Cloudflare Pages o GitHub Pages. Se decide en la Fase 0.
+- **Pruebas y enlace directo**: GitHub Pages, desde un repositorio público. `.github/workflows/publish.yml` prueba cada subida a `main` y publica solo si pasa.
+- **Rutas**: la compilación usa rutas relativas (`base: './'` en `vite.config.ts`), para que sirva en una subcarpeta de GitHub Pages y en itch.io. Los assets se cargan sin `/` inicial.
 - **Comunidad**: itch.io, con la declaración de IA correspondiente.
 - **Tiendas**: fuera de la primera versión. Capacitor permitiría empaquetarlo para Android después sin rehacer el juego.

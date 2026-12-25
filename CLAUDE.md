@@ -17,7 +17,7 @@ Proyecto personal y gratuito de Juan Camilo. No se comercializa.
 | Por qué se eligió algo | `docs/decisiones.md` |
 | Herramientas de IA, precios, fuentes | `docs/investigacion-2026-12.md` |
 
-`docs/referencia/brief-original.pdf` es el brief universitario. Es inspiración: si contradice a `docs/diseno.md`, manda `docs/diseno.md`.
+`docs/referencia/brief-original.pdf` es el brief universitario. Es inspiración: si contradice a `docs/diseno.md`, manda `docs/diseno.md`. Solo existe en el PC de Juan Camilo: está fuera de Git porque trae sprites sin licencia conocida.
 
 ## Cómo trabajamos
 
@@ -30,11 +30,27 @@ Proyecto personal y gratuito de Juan Camilo. No se comercializa.
 
 - `disenar-nivel`: crear o modificar niveles.
 - `agregar-asset`: meter cualquier imagen, sonido o fuente al proyecto.
-- Skills oficiales de Phaser: se copian desde `node_modules/phaser/skills/` en la Fase 0. Cuando existan, carga `phaser4-core` antes de escribir código de Phaser.
+- Skills oficiales de Phaser 4.3.0: carga `phaser4-core` antes de escribir código de Phaser. Hay 13 copiadas en `.claude/skills/`; las demás están en `node_modules/phaser/skills/`. No se editan: si se actualiza Phaser, se vuelven a copiar.
 
 ## Stack
 
-Phaser 4.3, TypeScript, Vite, Vitest y Playwright. Los comandos se agregan aquí cuando exista `package.json`.
+Phaser 4.3, TypeScript, Vite, Vitest y Playwright. Las versiones son exactas en `package.json`.
+
+## Comandos
+
+| Comando | Para qué |
+| --- | --- |
+| `npm install` | Instalar dependencias |
+| `npx playwright install chromium` | Descargar el navegador de pruebas. Una vez por PC y al actualizar Playwright |
+| `npm run dev` | Jugar en local, con recarga automática |
+| `npm run dev -- --host` | Lo mismo, y abrirlo desde el celular en la misma red wifi |
+| `npm test` | Pruebas de lógica (Vitest) |
+| `npm run test:e2e` | Pruebas en navegador (Playwright): PC, celular y versión compilada |
+| `npm run typecheck` | Revisar tipos |
+| `npm run build` | Revisar tipos y compilar en `dist/` |
+| `npm run check` | Tipos, compilación y todas las pruebas. Córrelo antes de proponer un commit |
+
+Cada subida a `main` corre las pruebas y publica en GitHub Pages si pasan (`.github/workflows/publish.yml`).
 
 ## Reglas
 

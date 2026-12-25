@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1326" />
+    <link rel="icon" href="data:," />
+    <title>Doppelgänger</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #1b1326;
+        overscroll-behavior: none;
+      }
+
+      /* Ocupa la parte visible de la pantalla, sin quedar debajo de la barra del navegador. */
+      #game {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
