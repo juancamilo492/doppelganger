@@ -26,6 +26,9 @@ Un archivo `levels/NN-nombre.txt`, por ejemplo `levels/02-campos-secos.txt`. Las
 | `t` | Trigo alto: oculta a quien esté dentro, pero se mueve |
 | `C` | Cofre con un recuerdo |
 | `1` a `9` | Persona con nombre, declarada en los datos |
+| `p` | Muñeco de práctica. Solo en `00-practica.txt`, hasta el bloque 1c |
+
+Por ahora `src/core/level.ts` lee `.`, `#`, `=`, `K`, `F`, `c` y `p`, y rechaza los demás con un error. Cada símbolo se agrega al construir su mecánica. Los datos `nombre` y `pregunta` son obligatorios.
 
 El dato opcional `; luz: oscura` deja el nivel a oscuras, salvo donde haya un farol. Puertas, faroles y vagones aún no tienen símbolo: se definen al construirlos.
 

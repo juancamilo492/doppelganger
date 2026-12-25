@@ -2,9 +2,12 @@
 
 ## Estado actual
 
-- **Fase:** 0 terminada el 25 de diciembre de 2026. Juan Camilo movió el rectángulo en su celular desde https://juancamilo492.github.io/doppelganger/.
-- **Sigue:** bloque 1a, en otra conversación.
-- **Sin comprobar:** Safari en iPhone. No se anotó con qué celular y navegador se probó.
+- **Fase:** 1. La Fase 0 terminó el 25 de diciembre de 2026.
+- **Bloque 1a:** terminado. Juan Camilo lo probó en un celular Vivo con Chrome: mueve y salta con dos dedos a la vez, el desvío se siente justo y los botones casi no tapan el camino.
+- **Sigue:** bloque 1b, en otra conversación.
+- **Sin comprobar:** Safari en iPhone y una pantalla de 120 Hz. Tampoco se ha comparado `pixelArt` con `smoothPixelArt`: con rectángulos no dice mucho, y se hace cuando haya sprites.
+
+Para jugar: https://juancamilo492.github.io/doppelganger/ abre el bosque. La sala de práctica está en `?nivel=practica`.
 
 Cada fase termina con algo que se puede jugar o comprobar. No se empieza una sin cerrar la anterior.
 
@@ -19,7 +22,7 @@ Cada bloque se hace en **una conversación nueva**, en este orden. No van en par
 | 1b | Fase del ídolo y dos miradas | Se hizo la prueba A |
 | 1c | Sombra, personas, trigo, oscuridad y fogata | Se hicieron las pruebas A, B y C |
 | 2a | Arte y sonido del nivel 1 | El nivel se ve y suena como el final |
-| 2b | Menús, viñetas y rendimiento | Se cumple la meta de rendimiento |
+| 2b | Menús, viñetas, mando y rendimiento | Se cumple la meta de rendimiento |
 | 3a, 3b, 3c | Un mundo cada uno: bosque y campos, aldea, mina | Se juega completo |
 | 3d | Final, créditos y publicación | Alguien ajeno al proyecto lo completa |
 
@@ -59,14 +62,14 @@ Tres niveles de prueba, uno por cada momento del diseño:
 
 Construir en este orden:
 
-- [ ] Rey: mover, saltar, herir, matar manteniendo oprimido y desviar
-- [ ] Controles táctiles y de teclado, con pausa automática
-- [ ] Grabación del recorrido
+- [x] Rey: mover, saltar, herir, matar manteniendo oprimido y desviar
+- [x] Controles táctiles y de teclado, con pausa automática
+- [x] Grabación del recorrido
 - [ ] Fase del ídolo: fantasma al doble de velocidad, relojes, curación e interponerse
 - [ ] Las dos miradas
 - [ ] **Prueba A con 2 o 3 personas, antes de seguir**
 - [ ] Sombra, deuda y gloria
-- [ ] Un atacante real, para que haya algo que distinguir
+- [ ] Un atacante real, para que haya algo que distinguir. Usa `core/attack.ts` y reemplaza al muñeco de práctica
 - [ ] Trigo alto y oscuridad, en su versión más simple
 - [ ] Tomás e Inés, con sus cuatro estados
 - [ ] Fogata, con puestos vacíos
@@ -91,6 +94,7 @@ El nivel 1, tal como quedará.
 - [ ] Entorno que reacciona: pájaros y gente ocupada
 - [ ] Sonido y las dos versiones de la melodía
 - [ ] Menú con la sombra que imita, pausa y opciones de volumen
+- [ ] Mando. Juan Camilo tiene uno de PS5 para probarlo
 - [ ] Rendimiento medido en un Android de gama media y en un iPhone
 
 **Termina cuando:** ese nivel se ve y se siente como el juego final.

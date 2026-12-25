@@ -97,8 +97,9 @@ Llegar a la fogata. El nivel 1 dura unos 20 segundos; los demás, entre 30 y 60.
 
 - **Tres acciones:** mover, saltar y golpear.
 - **Un toque hiere.** La persona cae y deja de estorbar. Más toques no le hacen nada.
-- **Mantener oprimido junto a un caído lo mata** (0,6 s). Matar siempre es una decisión, nunca un accidente.
-- **Si te están atacando, golpear desvía.** Nunca hiere: o desvías a tiempo, o fallas. Un desvío aturde al atacante 1,5 s, suficiente para pasar.
+- **Mantener oprimido junto a un caído lo mata** (0,6 s). Hay que soltar y volver a oprimir: seguir oprimiendo después de herir no cuenta. Soltar o alejarse cancela. Matar siempre es una decisión, nunca un accidente.
+- **Si te están atacando, golpear desvía.** Nunca hiere: o desvías a tiempo, o fallas. Hay un solo intento por ataque, para que oprimir muchas veces no sirva. Un desvío aturde al atacante 1,5 s, suficiente para pasar.
+- **Quien está de pie estorba el paso** y se puede saltar. Si hay alguien de pie y un caído al alcance, el golpe va al que está de pie.
 - **Los animales** no se hieren: un golpe los espanta. No cuentan como daño.
 - **Los cofres** se abren al tocarlos y están en rutas más difíciles.
 - El rey tiene 3 corazones. Tras un golpe es invulnerable 1,5 s. Si se le acaban o cae al vacío, el nivel empieza de nuevo de inmediato, sin contador de vidas. **Solo cuenta el intento que llega a la fogata.**
@@ -263,7 +264,9 @@ Desde el prototipo:
 - **Jump buffer**: si se oprime saltar 0,1 s antes de caer, el salto sale al tocar el suelo.
 - **Salto variable**: soltar rápido da un salto corto.
 - Zonas táctiles más grandes que el botón dibujado.
-- **Pausa automática** si entra una llamada o se cambia de aplicación.
+- **Pausa automática** si entra una llamada, se cambia de aplicación o el celular queda vertical. Se sigue con un toque.
+- La palanca nace donde se apoya el pulgar y lo sigue si se aleja.
+- El mando se agrega en el bloque 2b.
 
 ## Valores iniciales
 
@@ -275,6 +278,8 @@ Cuadrícula de 16 px y vista base de 480 × 270 (30 × 17 casillas).
 | Altura del salto | 56 px (3,5 casillas) |
 | Duración del salto | 0,7 s |
 | Distancia máxima de salto | unas 4 casillas |
+| Alcance del golpe | 20 px desde el borde del rey |
+| Distancia a la que un inocente nota al rey y tiembla | 72 px |
 | Ventana para desviar | 0,25 s |
 | Mantener para matar | 0,6 s |
 | Velocidad del ídolo | 200 px/s |

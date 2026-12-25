@@ -2,6 +2,18 @@
 
 Registro de lo que se decidió y por qué. Lo nuevo va arriba. Una decisión que cambia no se borra: se marca como reemplazada.
 
+## 2026-12-25. Cómo se comporta el rey en el bloque 1a
+
+**Decidió:** Juan Camilo aprobó el plan propuesto por Claude.
+
+- **Matar exige un toque nuevo.** Si bastara con no soltar el golpe que hirió, se podría matar sin querer.
+- **El desvío se prueba con un muñeco fijo** en una sala aparte (`?nivel=practica`), sin adelantar el atacante real. En el 1c se quita el muñeco y se conserva su lógica, `core/attack.ts`.
+- **El mando pasa al bloque 2b**, con los menús. Las entradas ya son acciones, así que no cambia al rey. Juan Camilo tiene uno de PS5 para probarlo.
+- **`01-bosque.txt` es un borrador del nivel 1**, no un nivel desechable: el 1b lo usa en la prueba A.
+- **Los 3 corazones entran en el 1a**, porque sin ellos fallar un desvío no tendría consecuencia.
+
+Detalles que definió Claude al programar, y que Juan Camilo puede cambiar: hay un solo intento de desvío por ataque, las personas de pie son sólidas y la repetición se puede saltar después de 1 segundo.
+
 ## 2026-12-25. GitHub Pages para publicar
 
 **Decidió:** Juan Camilo, por recomendación de Claude.
