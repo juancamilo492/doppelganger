@@ -1,0 +1,77 @@
+# Decisiones
+
+Registro de lo que se decidió y por qué. Lo nuevo va arriba. Una decisión que cambia no se borra: se marca como reemplazada.
+
+## 2026-12-25. Diseño revisado tras la crítica de cinco revisores
+
+**Decidió:** Juan Camilo aprobó la versión propuesta por Claude.
+
+Cinco subagentes criticaron el juego por separado, con una ficha de reglas sin argumentos a favor. Los cinco coincidieron en lo esencial. Todos usan el mismo modelo, así que coincidir **no reemplaza** la prueba con personas.
+
+| Problema | Cambio |
+| --- | --- |
+| El rey se confunde, pero el jugador no | Las dos miradas |
+| La sorpresa funciona una vez | Cada nivel cambia la pregunta: no saber, dudar, decidir sabiendo |
+| El rey no busca nada | Sale a cazar lo que hiere a su gente, que es su sombra |
+| Curar era casi imposible de fallar | Fantasma al doble de velocidad y 2,5 s por herido |
+| Se mataba por accidente | Matar exige mantener oprimido |
+| Quien jugaba en paz perdía ídolo y sombra | Ambos aparecen siempre |
+| Las víctimas se olvidaban | Cinco personas con nombre y memoria |
+| 12 niveles eran muchos | Seis |
+
+Otros cambios: solo cuenta el daño a personas, hay un solo final variable en vez de tres, sale el murciélago y los cofres guardan recuerdos.
+
+**Descartado:** jugar el final como un súbdito y mostrar tres finales con nombre.
+
+## 2026-12-25. Cada nivel cambia cuatro cosas
+
+**Decidió:** Juan Camilo, a partir de una propuesta de Claude.
+
+Para no repetirse, cada nivel tiene pregunta, recorrido, obstáculo y papel del ídolo propios. Trigo, oscuridad, puertas y faroles son mecánicas nuevas que hay que programar. El prototipo solo usa trigo y oscuridad; los vagones quedan como opcionales.
+
+## 2026-12-25. Detalles que definió Claude al escribir
+
+**Decidió:** Claude, para cerrar vacíos. Juan Camilo puede cambiarlos.
+
+- La sombra existe desde antes del viaje. Así la historia funciona también para quien no hiere a nadie.
+- El ídolo puede interponerse una vez por nivel. Con un límite, salvar no vuelve gratis matar.
+- La furia se llama "gloria" y suena a triunfo: el rey se cree un héroe.
+- A Inés, que es una niña, no se le puede hacer daño.
+- El borde de la sombra pasa de morado a turquesa claro, para que se vea en el celular.
+- Los nombres de las personas son provisionales.
+
+## 2026-12-24. Phaser 4 y no Godot
+
+**Decidió:** Claude lo recomendó. Juan Camilo puede objetarlo antes de la Fase 0.
+
+- El objetivo es abrir un enlace y jugar en el celular. Phaser es nativo del navegador; Godot exporta a él, con una descarga inicial mayor y reportes de fallos en Safari de iPhone en sus foros.
+- Todo el proyecto es texto, así que Claude puede leerlo, cambiarlo y probarlo completo.
+- Phaser publica skills oficiales para agentes, verificadas contra la versión 4.3.0.
+
+**Costo:** no hay editor visual. Si la meta pasa a ser una app de tienda o consola, Godot vuelve a ser una opción fuerte.
+
+## 2026-12-24. Concepto: la sombra te persigue
+
+**Decidió:** Juan Camilo.
+
+*Ampliada el 2026-12-25 con las dos miradas.*
+
+Mantiene al rey, al ídolo y las consecuencias del brief, pero las vuelve visibles. Se descartaron controlar a los dos personajes a la vez, por dificultad, y el brief pulido, por ser menos llamativo.
+
+## 2026-12-24. Controles con pocos botones, en horizontal
+
+**Decidió:** Juan Camilo.
+
+Mover, saltar y golpear. Se descartó que el rey corra solo porque quita exploración y apura la decisión de golpear o no.
+
+## 2026-12-24. Arte: base libre y IA puntual
+
+**Decidió:** Juan Camilo.
+
+Paquetes CC0 para empezar; IA solo para lo único del juego: rey, ídolo, sombra y personas con nombre. Evita problemas de licencia y reduce el rechazo hacia los juegos hechos con IA.
+
+## 2026-12-24. Sin gasto mensual por ahora
+
+**Decidió:** Juan Camilo.
+
+Se revisa al llegar a la Fase 3, cuando exista la lista completa de piezas.

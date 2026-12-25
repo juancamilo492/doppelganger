@@ -1,0 +1,26 @@
+# Dependencias y compilación
+node_modules/
+dist/
+
+# Resultados de pruebas
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Configuración personal y secretos
+.env
+.env.*
+!.env.example
+*.local
+.claude/settings.local.json
+
+# Registros y archivos del sistema
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Brief original: contiene sprites sin licencia conocida. Solo existe en el PC de Juan Camilo.
+docs/referencia/

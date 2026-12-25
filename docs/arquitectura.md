@@ -1,0 +1,124 @@
+# Arquitectura
+
+Este documento describe lo planeado. El código todavía no existe; se crea en la Fase 0. Si el código termina siendo distinto, corrige este documento.
+
+## Stack
+
+| Pieza | Elección | Para qué |
+| --- | --- | --- |
+| Motor | Phaser 4.3 | Render, física, táctil, sonido, escenas |
+| Lenguaje | TypeScript en modo `strict` | Detectar errores antes de ejecutar |
+| Empaquetado | Vite | Servidor local y compilación |
+| Pruebas de lógica | Vitest | Probar `src/core/` sin abrir el juego |
+| Pruebas en navegador | Playwright | Abrir el juego, simular entradas y tomar capturas |
+
+Las versiones exactas quedan fijas en `package.json`. Phaser se actualiza a propósito, no de paso.
+
+La plantilla oficial `phaserjs/template-vite-ts` sirve de referencia, pero al 24 de diciembre de 2026 trae Phaser 4.0.0, Vite 6 y TypeScript 5.7. Se parte de cero con versiones actuales.
+
+## Carpetas
+
+```text
+src/
+  main.ts            Arranque y configuración de Phaser
+  config/
+    balance.ts       Todos los números ajustables
+    texts.ts         Todos los textos visibles
+  core/              Lógica pura. No importa Phaser
+    debt.ts          Deuda y sombra que corresponde
+    people.ts        Qué le pasó a cada persona con nombre
+    recording.ts     Grabar y leer recorridos
+    healing.ts       Relojes, curación e interponerse
+    level.ts         Leer y validar niveles
+  entities/          Rey, ídolo, personas, serpiente, sombra
+  views/             Las dos miradas: cómo se dibuja cada cosa
+  input/             Convierte táctil, teclado y mando en acciones
+  scenes/            Carga, menú, viñetas, rey, ídolo, fogata, interfaz
+levels/              Niveles en texto (.txt)
+public/assets/       Imágenes, sonido y fuentes
+tests/
+  core/              Vitest
+  e2e/               Playwright
+```
+
+## Las cinco ideas que sostienen el código
+
+### 1. Una sola grabación sirve para todo
+
+El fantasma del rey, la sombra, el nivel final y los enlaces para compartir son lo mismo: una lista de estados del rey en el tiempo.
+
+- Se guardan **posiciones y eventos** (posición, animación, dirección, golpes), no teclas. Repetir teclas exige que la física dé siempre lo mismo; repetir posiciones no.
+- Se graba en cada paso de la física, no en cada cuadro dibujado. Phaser avisa con el evento `WORLD_STEP` de Arcade Physics. Así un celular a 60 Hz y uno a 120 Hz graban igual.
+- A quién se hirió o mató, y cuándo, también queda como evento. La fase del ídolo lo lee de ahí.
+- Las personas también se graban. En la fase del ídolo no se vuelve a simular su comportamiento: se repite, y los eventos de curación cambian el resultado.
+- El fantasma lee la grabación al doble de velocidad. Los relojes de los heridos corren en tiempo real.
+- Solo se conserva el intento que llegó a la fogata. La grabación del nivel 1 se guarda siempre: la usa el final.
+- La sombra lee la grabación en curso, unos segundos atrás.
+
+### 2. Los niveles son texto
+
+Cada nivel es un archivo que se lee a simple vista:
+
+```text
+..............................
+...........C..................
+..........===.................
+.K.....c...........s.......F..
+#############...##############
+```
+
+La leyenda y las reglas están en la skill `disenar-nivel`. Ventajas: Claude puede crearlos y corregirlos, los cambios se ven en Git y una prueba puede validarlos. Phaser arma el mapa desde un arreglo 2D.
+
+Si más adelante hace falta decoración detallada, se evalúa Tiled, que Phaser también carga.
+
+### 3. Una persona, dos apariencias
+
+Cada persona es **una sola entidad** con un comportamiento. La mirada solo cambia cómo se dibuja y vive en `views/`. Así es imposible que la silueta actúe distinto a la persona, que es la regla central del diseño.
+
+La mirada recibe la fase, el nivel y el daño total, y decide qué dibujar. Lo mismo aplica al escenario y a los cofres.
+
+### 4. Las personas con nombre tienen memoria
+
+`core/people.ts` guarda uno de cuatro estados por persona: intacta, curada, herida o muerta. Los niveles, los rumores y la fogata preguntan ahí. Es distinto de la deuda, que se calcula de cero en cada nivel.
+
+### 5. Las entradas son acciones
+
+Las entidades no saben de teclas ni de dedos. `input/` entrega `moveX`, `jump`, `strike`, `strikeHeld` e `idolTarget`, vengan de donde vengan. Agregar un control nuevo no toca las mecánicas.
+
+## Puntos técnicos ya revisados
+
+Tomados de las skills oficiales de Phaser 4.3.0:
+
+- **Táctil con dos dedos**: Phaser trae un solo puntero táctil activo. Hay que poner `input.activePointers: 2` o no se podrá mover y saltar a la vez.
+- **Pantalla**: `Phaser.Scale.EXPAND` conserva visible la vista base de 480 × 270 y crece hacia un lado para llenar la pantalla. La interfaz se reubica con el evento `RESIZE`.
+- **Pixel art**: con escalas no enteras, los píxeles pueden verse desiguales. En la Fase 1 se compara `pixelArt` contra `smoothPixelArt` en un celular real.
+- **iPhone**: el navegador no permite pantalla completa. El diseño debe verse bien con la barra del navegador visible.
+- **Orientación**: bloquearla puede fallar. Se muestra un aviso de "gira el celular" cuando está vertical.
+- **Audio**: el navegador lo bloquea hasta que el usuario toca la pantalla. Phaser lo desbloquea solo; la música arranca desde el menú.
+- **Física**: usa paso fijo por defecto. En pantallas de más de 60 Hz el movimiento puede verse a saltos, así que se revisa en un celular de 120 Hz.
+
+## Metas de rendimiento
+
+- 60 cuadros por segundo en un Android de gama media.
+- Primera carga menor a 5 MB.
+- De morir a volver a jugar: menos de medio segundo.
+
+## Pruebas
+
+- **Vitest**: toda función de `src/core/`, y que cada archivo de `levels/` cumpla las reglas. Incluye los casos difíciles: morir después de herir, curar justo antes del golpe mortal e interponerse dos veces.
+- **Playwright**: que el juego abra sin errores en consola, en tamaño de PC y de celular, y que se pueda terminar el nivel 1.
+- **A mano, en celular real**: comodidad, ritmo y diversión. Ninguna prueba automática reemplaza esto.
+
+En desarrollo, el juego expone su estado en `window.__game` para que Playwright lo consulte, porque el contenido de un canvas no se puede leer como una página normal. No va en la versión publicada.
+
+## Guardado
+
+`localStorage`: nivel alcanzado, estado de las personas, daño total, deuda del último nivel, grabación del nivel 1 y opciones. Sin cuentas ni servidor. El formato lleva número de versión para no romper partidas viejas.
+
+## Publicación
+
+El resultado son archivos estáticos.
+
+- **Pruebas y enlace directo**: Cloudflare Pages o GitHub Pages. Se decide en la Fase 0.
+- **Comunidad**: itch.io, con la declaración de IA correspondiente.
+- **Tiendas**: fuera de la primera versión. Capacitor permitiría empaquetarlo para Android después sin rehacer el juego.
