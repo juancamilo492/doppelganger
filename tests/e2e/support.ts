@@ -1,9 +1,9 @@
 import { expect, type CDPSession, type Page } from '@playwright/test';
-import { VIEW } from '../../src/config/balance';
+import { IDOL, VIEW } from '../../src/config/balance';
 import { buttonCenter } from '../../src/core/touch';
 import type { ActorFrame } from '../../src/core/recording';
+import type { IdolScene } from '../../src/scenes/IdolScene';
 import type { LevelScene } from '../../src/scenes/LevelScene';
-import type { ReplayScene } from '../../src/scenes/ReplayScene';
 
 interface ScreenPoint {
   x: number;
@@ -35,7 +35,7 @@ export async function openLevel(page: Page, level = 'bosque'): Promise<void> {
   });
 }
 
-export function isActive(page: Page, scene: 'Level' | 'Replay' | 'Pause'): Promise<boolean> {
+export function isActive(page: Page, scene: 'Level' | 'Idol' | 'Pause'): Promise<boolean> {
   return page.evaluate((key) => window.__game?.scene.isActive(key) ?? false, scene);
 }
 
@@ -289,17 +289,17 @@ export async function watchSteps(page: Page): Promise<void> {
   });
 }
 
-/** Mira la repetición completa y devuelve cuántos cuadros comparó y cuáles no coincidieron. */
-export function compareReplay(page: Page): Promise<{ compared: number; steps: number; lastStep: number; different: number[] }> {
+/** Mira al fantasma repetir todo el recorrido, sin tocar nada, y devuelve cuántos cuadros comparó y cuáles no coincidieron. */
+export function compareGhost(page: Page): Promise<{ compared: number; steps: number; lastStep: number; different: number[] }> {
   return page.evaluate(
     () =>
       new Promise((resolve) => {
         const { __seen: seen } = window as unknown as { __seen: (Record<string, ActorFrame> | undefined)[] };
-        const replay = window.__game!.scene.getScene<ReplayScene>('Replay');
+        const idol = window.__game!.scene.getScene<IdolScene>('Idol');
         const different: number[] = [];
         let compared = 0;
         const check = (): void => {
-          const { step, done, actors } = replay.snapshot();
+          const { step, done, actors } = idol.snapshot();
           const expected = seen[step];
           if (expected) {
             compared += 1;
@@ -308,13 +308,80 @@ export function compareReplay(page: Page): Promise<{ compared: number; steps: nu
             }
           }
           if (done) {
-            replay.events.off('postupdate', check);
+            idol.events.off('postupdate', check);
             resolve({ compared, steps: seen.length, lastStep: step, different });
           }
         };
         const sorted = (actors: Record<string, ActorFrame>): [string, ActorFrame][] =>
           Object.entries(actors).sort(([a], [b]) => a.localeCompare(b));
-        replay.events.on('postupdate', check);
+        idol.events.on('postupdate', check);
       }),
+  );
+}
+
+export type IdolSnapshot = ReturnType<IdolScene['snapshot']>;
+
+export function idolState(page: Page): Promise<IdolSnapshot> {
+  return page.evaluate(() => window.__game!.scene.getScene<IdolScene>('Idol').snapshot());
+}
+
+/** Espera a que la fase del ídolo llegue a cierto momento. */
+export async function idolReaches(page: Page, phase: IdolSnapshot['phase']): Promise<void> {
+  await expect
+    .poll(async () => (await isActive(page, 'Idol')) && (await idolState(page)).phase, { timeout: 40_000 })
+    .toBe(phase);
+}
+
+/**
+ * Juega la fase del ídolo desde la misma página: acompaña al fantasma y va hacia cada herido apenas cae.
+ * Usa el dedo o el mouse, con eventos como los del navegador. Devuelve el estado de cada paso visto.
+ */
+export async function guideIdol(page: Page, touch: boolean): Promise<IdolSnapshot[]> {
+  return page.evaluate(
+    ({ touch, fingerOffset }) => {
+      const game = window.__game!;
+      const scene = game.scene.getScene<IdolScene>('Idol');
+      const { canvas } = game;
+      const seen: IdolSnapshot[] = [];
+      let down = false;
+
+      const pointAt = (world: { x: number; y: number }): void => {
+        const camera = scene.cameras.main;
+        const zoom = canvas.clientWidth / game.scale.width;
+        const limit = (value: number, max: number): number => Math.min(Math.max(value, 2), max - 2);
+        const x = limit(world.x - camera.scrollX, game.scale.width) * zoom;
+        const y = limit(world.y + (touch ? fingerOffset : 0) - camera.scrollY, game.scale.height) * zoom;
+        if (!touch) {
+          canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true, cancelable: true }));
+          return;
+        }
+        const finger = new Touch({ identifier: 7, target: canvas, clientX: x, clientY: y, pageX: x, pageY: y });
+        const touches = { changedTouches: [finger], touches: [finger], targetTouches: [finger] };
+        canvas.dispatchEvent(
+          new TouchEvent(down ? 'touchmove' : 'touchstart', { ...touches, bubbles: true, cancelable: true }),
+        );
+        down = true;
+      };
+
+      return new Promise<IdolSnapshot[]>((resolve) => {
+        const step = (): void => {
+          const now = scene.snapshot();
+          seen.push(now);
+          if (now.phase === 'ending' || now.phase === 'ended') {
+            scene.events.off('postupdate', step);
+            if (down) {
+              const finger = new Touch({ identifier: 7, target: canvas, clientX: 0, clientY: 0 });
+              canvas.dispatchEvent(new TouchEvent('touchend', { changedTouches: [finger], bubbles: true, cancelable: true }));
+            }
+            resolve(seen);
+            return;
+          }
+          const hurt = Object.entries(now.fates).find(([, fate]) => fate === 'waiting');
+          pointAt(now.actors[hurt ? hurt[0] : 'king']!);
+        };
+        scene.events.on('postupdate', step);
+      });
+    },
+    { touch, fingerOffset: IDOL.fingerOffset },
   );
 }

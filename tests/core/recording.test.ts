@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Recorder, RecordingPlayer, type ActorFrame } from '../../src/core/recording';
+import { ghostPace, Recorder, RecordingPlayer, type ActorFrame } from '../../src/core/recording';
 
 const at = (x: number): ActorFrame => ({ x, y: 0, facing: 1, pose: 'run' });
 
@@ -76,5 +76,27 @@ describe('grabación', () => {
 
   it('rechaza una grabación vacía', () => {
     expect(() => new RecordingPlayer(new Recorder('bosque').finish())).toThrow('vacía');
+  });
+
+  it('con una velocidad que no es entera llega al final sin perder pasos', () => {
+    const player = new RecordingPlayer(sample(101, [50]));
+    const seen: number[] = [];
+    for (let step = 0; step < 40; step += 1) {
+      seen.push(...player.advance(2.5).map((event) => event.step));
+    }
+
+    expect(player.done).toBe(true);
+    expect(seen).toEqual([50]);
+  });
+});
+
+describe('velocidad del fantasma', () => {
+  it('es el doble si hubo heridos, por largo que sea el recorrido', () => {
+    expect(ghostPace(sample(3600, [100]))).toBe(2);
+  });
+
+  it('en paz, un recorrido largo se acorta a 10 segundos y uno corto queda al doble', () => {
+    expect(3600 / ghostPace(sample(3600)) / 60).toBeCloseTo(10);
+    expect(ghostPace(sample(900))).toBe(2);
   });
 });

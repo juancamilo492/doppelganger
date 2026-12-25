@@ -1,28 +1,42 @@
 import Phaser from 'phaser';
-import { DUMMY, KING, PERSON } from '../config/balance';
-import type { ActorFrame } from '../core/recording';
+import { DUMMY, KING } from '../config/balance';
+import type { Level } from '../core/level';
+import { KING_ID, type ActorFrame } from '../core/recording';
+import type { Gaze } from './gaze';
 import { PALETTE } from './palette';
+import { PersonView, SilhouetteView } from './PersonViews';
 
 /**
  * Dibuja a un personaje a partir de un estado grabado, y de nada más.
- * El juego y la repetición usan la misma vista, así que se ven igual.
+ * Las dos fases usan la misma vista. Lo único que cambia con la mirada es cómo se ven las personas.
  */
 export interface ActorView {
   readonly container: Phaser.GameObjects.Container;
   show(frame: ActorFrame): void;
 }
 
-export type ActorKind = 'king' | 'person' | 'dummy';
+type ActorKind = 'king' | 'person' | 'dummy';
 
-export function createActorView(scene: Phaser.Scene, kind: ActorKind): ActorView {
+function createActorView(scene: Phaser.Scene, kind: ActorKind, id: string, gaze: Gaze): ActorView {
   switch (kind) {
     case 'king':
       return new KingView(scene);
     case 'person':
-      return new PersonView(scene);
+      return gaze === 'king' ? new SilhouetteView(scene) : new PersonView(scene, id);
     case 'dummy':
       return new DummyView(scene);
   }
+}
+
+/** Una vista por cada personaje del nivel. El rey va de último, para que quede por delante. */
+export function createActorViews(scene: Phaser.Scene, level: Level, gaze: Gaze): Map<string, ActorView> {
+  const create = (id: string, kind: ActorKind) => [id, createActorView(scene, kind, id, gaze)] as const;
+
+  return new Map([
+    ...level.hunters.map(({ id }) => create(id, 'person')),
+    ...level.dummies.map(({ id }) => create(id, 'dummy')),
+    create(KING_ID, 'king'),
+  ]);
 }
 
 class KingView implements ActorView {
@@ -45,39 +59,6 @@ class KingView implements ActorView {
   show({ x, y, facing, pose }: ActorFrame): void {
     this.container.setPosition(x, y).setScale(facing, 1);
     this.blade.setVisible(pose === 'strike' || pose === 'hold').setAngle(pose === 'hold' ? 45 : 0);
-  }
-}
-
-class PersonView implements ActorView {
-  readonly container: Phaser.GameObjects.Container;
-  private readonly body: Phaser.GameObjects.Rectangle;
-  private tick = 0;
-
-  constructor(scene: Phaser.Scene) {
-    this.body = scene.add.rectangle(0, 0, PERSON.width, PERSON.height, PALETTE.person);
-    this.container = scene.add.container(0, 0, [this.body]);
-  }
-
-  show({ x, y, pose }: ActorFrame): void {
-    this.tick += 1;
-    this.container.setPosition(x, y);
-
-    if (pose === 'fallen' || pose === 'dead') {
-      const height = pose === 'dead' ? 4 : 9;
-      this.body
-        .setSize(PERSON.height, height)
-        .setOrigin(0.5)
-        .setPosition(0, (PERSON.height - height) / 2)
-        .setFillStyle(pose === 'dead' ? PALETTE.dead : PALETTE.fallen);
-      return;
-    }
-
-    const shake = pose === 'tremble' ? (this.tick % 6 < 3 ? -1 : 1) : 0;
-    this.body
-      .setSize(PERSON.width, PERSON.height)
-      .setOrigin(0.5)
-      .setPosition(shake, 0)
-      .setFillStyle(PALETTE.person);
   }
 }
 

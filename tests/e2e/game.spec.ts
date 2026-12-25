@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 import {
   collectErrors,
-  compareReplay,
+  compareGhost,
   createPlayer,
+  guideIdol,
+  idolReaches,
+  idolState,
   isActive,
   king,
   kingReaches,
@@ -20,7 +23,11 @@ const jumpAt = (at: number): Cue => ({ at, press: 'jump', hold: FULL_JUMP });
 /** Corre por el bosque hasta después del último hueco. */
 const RUN_TO_HUNTER: Cue[] = [{ press: 'right' }, ...[262, 400, 582, 886].map(jumpAt)];
 
-test('se completa el bosque y la repetición es igual a lo jugado', async ({ page, hasTouch }, testInfo) => {
+/** En la sala de práctica: por encima de los dos últimos cazadores y de los muñecos. */
+const OVER_THE_REST: Cue[] = [270, 366, 600, 760].map(jumpAt);
+const STRIKE_FIRST: Cue = { at: 174, press: 'strike', hold: 3 };
+
+test('sin tocar nada, el fantasma arranca solo, repite lo jugado y el herido no se salva', async ({ page, hasTouch }, testInfo) => {
   test.setTimeout(120_000);
   const errors = collectErrors(page);
   await openLevel(page);
@@ -33,25 +40,132 @@ test('se completa el bosque y la repetición es igual a lo jugado', async ({ pag
   ]);
   expect(taken.at(-2)?.actors['hunter-1']?.pose).toBe('tremble');
 
-  await expect.poll(() => isActive(page, 'Replay'), { timeout: 30_000 }).toBe(true);
-  const result = await compareReplay(page);
-  await testInfo.attach('repetición', { body: await page.screenshot(), contentType: 'image/png' });
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+  expect((await idolState(page)).phase).toBe('waiting');
+  const arrow = expect
+    .poll(async () => (await idolState(page)).arrows, { timeout: 40_000, intervals: [100] })
+    .toEqual(['hunter-1']);
+  const result = await compareGhost(page);
+  await arrow;
 
   expect(result.steps).toBeGreaterThan(600);
   expect(result.lastStep).toBe(result.steps - 1);
   expect(result.compared).toBeGreaterThan(100);
   expect(result.different).toEqual([]);
+
+  await idolReaches(page, 'ended');
+  expect(await idolState(page)).toMatchObject({ outcome: 'wounded', fates: { 'hunter-1': 'wounded' }, cracked: false });
+  await page.waitForTimeout(1300);
+  await testInfo.attach('cierre', { body: await page.screenshot(), contentType: 'image/png' });
+
+  // Solo un toque nuevo vuelve a empezar.
+  await (hasTouch ? page.touchscreen.tap(100, 100) : page.mouse.click(100, 100));
+  await expect.poll(() => isActive(page, 'Level')).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('el bosque se termina sin herir a nadie', async ({ page, hasTouch }) => {
+test('el ídolo acompaña al fantasma y cura al herido', async ({ page, hasTouch }) => {
+  const errors = collectErrors(page);
+  await openLevel(page, 'practica');
+  await perform(page, hasTouch, [{ press: 'right' }, STRIKE_FIRST, ...OVER_THE_REST]);
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+
+  const seen = await guideIdol(page, hasTouch);
+
+  expect(seen.map(({ fates }) => fates['hunter-1'])).toContain('waiting');
+  expect(seen.at(-1)).toMatchObject({ outcome: 'safe', fates: { 'hunter-1': 'healed' }, cracked: false });
+  expect(seen.at(-1)?.actors['hunter-1']?.pose).toBe('healed');
+  expect(errors).toEqual([]);
+});
+
+test('el ídolo se interpone ante un golpe mortal y queda agrietado', async ({ page, hasTouch }) => {
+  await openLevel(page, 'practica');
+  await perform(page, hasTouch, [
+    { press: 'right' },
+    { ...STRIKE_FIRST, release: 'right' },
+    { seen: ['hunter-1', 'fallen'], wait: 6, press: 'strike' },
+    { seen: ['hunter-1', 'dead'], release: 'strike', press: 'right' },
+    ...OVER_THE_REST,
+  ]);
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+
+  const seen = await guideIdol(page, hasTouch);
+
+  expect(seen.at(-1)).toMatchObject({ outcome: 'safe', fates: { 'hunter-1': 'healed' }, cracked: true });
+});
+
+test('el bosque se termina sin herir a nadie, y el recorrido del ídolo es corto', async ({ page, hasTouch }) => {
   test.setTimeout(60_000);
   await openLevel(page);
 
   const taken = await perform(page, hasTouch, [...RUN_TO_HUNTER, jumpAt(1096), jumpAt(1186), { at: 1420 }]);
   expect(['calm', 'tremble']).toContain(taken.at(-1)?.actors['hunter-1']?.pose);
 
-  await expect.poll(() => isActive(page, 'Replay'), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+  await idolReaches(page, 'ended');
+  expect(await idolState(page)).toMatchObject({ outcome: 'safe', fates: { 'hunter-1': 'untouched' } });
+});
+
+test('con el teclado, el ídolo vuela y atraviesa el suelo', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'El celular no tiene teclado');
+  await openLevel(page, 'practica');
+  await perform(page, hasTouch, [{ press: 'right' }, STRIKE_FIRST, ...OVER_THE_REST, { at: 860, release: 'right' }]);
+  await page.keyboard.down('d');
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+
+  // La tecla que venía oprimida de la fase del rey no lo mueve.
+  const start = (await idolState(page)).idol;
+  await page.keyboard.down('d'); // Repite la tecla, como hace el sistema al dejarla oprimida.
+  await page.waitForTimeout(300);
+  expect((await idolState(page)).idol).toEqual(start);
+  await page.keyboard.up('d');
+
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => (await idolState(page)).idol.y).toBeGreaterThan(14 * 16 + 20);
+  await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('d');
+  await expect.poll(async () => (await idolState(page)).idol.x).toBeGreaterThan(start.x + 100);
+  await page.keyboard.up('d');
+  expect((await idolState(page)).phase).toBe('running');
+});
+
+test('con varios heridos a la vez, todos quedan resueltos y se alcanza a curar al menos a uno', async ({ page, hasTouch }, testInfo) => {
+  await openLevel(page, 'practica');
+  await perform(page, hasTouch, [
+    { press: 'right' },
+    ...[174, 270, 366].map((at): Cue => ({ at, press: 'strike', hold: 3 })),
+    ...[600, 760].map(jumpAt), // Por encima de los muñecos.
+  ]);
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+
+  const seen = await guideIdol(page, hasTouch);
+  const waiting = seen.map(({ fates }) => Object.values(fates).filter((fate) => fate === 'waiting').length);
+  const fates = Object.values(seen.at(-1)!.fates);
+  testInfo.annotations.push({ type: 'resultado', description: fates.join(', ') });
+
+  expect(Math.max(...waiting)).toBeGreaterThan(1);
+  expect(fates).toContain('healed');
+  expect(fates.every((fate) => fate === 'healed' || fate === 'wounded')).toBe(true);
+});
+
+test('la fase del ídolo también se pausa, y el reloj de los heridos no corre', async ({ page, hasTouch }) => {
+  test.setTimeout(60_000);
+  await openLevel(page, 'practica');
+  await perform(page, hasTouch, [{ press: 'right' }, STRIKE_FIRST, ...OVER_THE_REST]);
+  await expect.poll(() => isActive(page, 'Idol'), { timeout: 30_000 }).toBe(true);
+  await expect
+    .poll(async () => (await idolState(page)).fates['hunter-1'], { timeout: 15_000, intervals: [100] })
+    .toBe('waiting');
+
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect.poll(() => isActive(page, 'Pause')).toBe(true);
+  const stopped = await idolState(page);
+  await page.waitForTimeout(3000); // Más de lo que dura el reloj.
+  expect(await idolState(page)).toEqual(stopped);
+
+  await (hasTouch ? page.touchscreen.tap(100, 100) : page.mouse.click(100, 100));
+  await idolReaches(page, 'ended');
+  expect((await idolState(page)).fates['hunter-1']).toBe('wounded');
 });
 
 test('con las entradas del navegador, mueve y salta a la vez', async ({ page, hasTouch }) => {

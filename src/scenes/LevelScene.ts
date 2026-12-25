@@ -9,12 +9,12 @@ import { King } from '../entities/King';
 import { Person } from '../entities/Person';
 import { PlayerInput } from '../input/PlayerInput';
 import { loadLevel, requestedLevel } from '../levels';
-import { createActorView, type ActorView } from '../views/ActorView';
+import { createActorViews, type ActorView } from '../views/ActorView';
 import { createLevelView, followInLevel, TILE_INDEX } from '../views/levelView';
 import { PALETTE } from '../views/palette';
+import type { IdolData } from './IdolScene';
 import { SCENES } from './keys';
 import { pauseOnInterruption } from './PauseScene';
-import type { ReplayData } from './ReplayScene';
 
 /** Fase del rey. Cada paso de la física lee las acciones, aplica las reglas y graba el resultado. */
 export class LevelScene extends Phaser.Scene {
@@ -48,11 +48,7 @@ export class LevelScene extends Phaser.Scene {
       this.physics.add.collider(this.king.body, obstacle.body, undefined, () => obstacle.solid);
     }
 
-    this.views = new Map([
-      ...this.people.map(({ id }) => [id, createActorView(this, 'person')] as const),
-      ...this.dummies.map(({ id }) => [id, createActorView(this, 'dummy')] as const),
-      [KING_ID, createActorView(this, 'king')] as const,
-    ]);
+    this.views = createActorViews(this, this.level, 'king');
     this.holdBar = this.add.rectangle(0, 0, 1, 3, PALETTE.blade).setOrigin(0, 0.5).setVisible(false);
     this.hearts = Array.from({ length: KING.hearts }, (_, index) =>
       this.add.rectangle(20 + index * 16, 18, 11, 11, PALETTE.heart).setScrollFactor(0).setDepth(1000),
@@ -68,7 +64,7 @@ export class LevelScene extends Phaser.Scene {
 
   override update(): void {
     if (this.outcome === 'finished') {
-      this.scene.start(SCENES.replay, { recording: this.recorder.finish() } satisfies ReplayData);
+      this.scene.start(SCENES.idol, { recording: this.recorder.finish() } satisfies IdolData);
       return;
     }
     if (this.outcome === 'lost') {
@@ -87,7 +83,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private createGround(): Phaser.Tilemaps.TilemapLayer {
-    const ground = createLevelView(this, this.level);
+    const ground = createLevelView(this, this.level, 'king');
     ground.setCollision([TILE_INDEX.solid, TILE_INDEX.platform]);
     ground.forEachTile((tile) => {
       if (tile.index === TILE_INDEX.platform) {

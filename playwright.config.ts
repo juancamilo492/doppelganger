@@ -15,7 +15,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    // Sin grabar la pantalla: en un canvas cuesta tanto que el juego corría en cámara lenta.
+    trace: { mode: 'retain-on-failure', screenshots: false },
   },
   projects: [
     { name: 'pc', testMatch: 'game.spec.ts', use: { ...devices['Desktop Chrome'], baseURL: DEV_URL } },
@@ -24,7 +25,8 @@ export default defineConfig({
     { name: 'publicado', testMatch: 'build.spec.ts', use: { ...phone, baseURL: BUILD_URL } },
   ],
   webServer: [
-    { command: 'npx vite --host 127.0.0.1 --port 5180 --strictPort', url: DEV_URL },
+    // Va en su propio puerto: puede convivir con un `npm run dev` abierto, y Vite por defecto no lo permite.
+    { command: 'npx vite --host 127.0.0.1 --port 5180 --strictPort --bypass-lock', url: DEV_URL },
     { command: 'npx vite build && npx vite preview --host 127.0.0.1 --port 4180 --strictPort', url: BUILD_URL },
   ],
 });

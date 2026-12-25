@@ -1,4 +1,5 @@
-import { PHYSICS } from '../config/balance';
+import { IDOL, PHYSICS } from '../config/balance';
+import { toSteps } from './steps';
 
 export type Pose =
   | 'idle'
@@ -11,6 +12,8 @@ export type Pose =
   | 'tremble'
   | 'fallen'
   | 'dead'
+  /** Nunca se graba: lo pone la fase del ídolo sobre lo grabado. */
+  | 'healed'
   | 'windup'
   | 'recover'
   | 'stunned';
@@ -84,8 +87,17 @@ export class Recorder {
   }
 }
 
+/** Cuántos pasos avanza el fantasma por cada paso real. Un recorrido en paz se acorta si es largo. */
+export function ghostPace({ steps, events }: Recording): number {
+  const peaceful = !events.some(({ type }) => type === 'wound');
+
+  return peaceful ? Math.max(IDOL.ghostSpeed, steps / toSteps(IDOL.peacefulTour)) : IDOL.ghostSpeed;
+}
+
 /** Recorre una grabación. La velocidad la pone quien llama: dos pasos por vez es el doble. */
 export class RecordingPlayer {
+  /** Puede quedar entre dos pasos, si la velocidad no es entera. */
+  private position = 0;
   private current = 0;
   private nextEvent = 0;
 
@@ -113,7 +125,9 @@ export class RecordingPlayer {
 
   /** Avanza y devuelve lo que ocurrió hasta ahí, una sola vez cada evento, aunque se salten pasos. */
   advance(steps: number): RecordedEvent[] {
-    this.current = Math.min(this.current + steps, this.recording.steps - 1);
+    this.position = Math.min(this.position + steps, this.recording.steps - 1);
+    // El margen evita perder un paso por redondeo.
+    this.current = Math.floor(this.position + 1e-6);
 
     const from = this.nextEvent;
     const { events } = this.recording;

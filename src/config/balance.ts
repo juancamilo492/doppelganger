@@ -57,9 +57,31 @@ export const DUMMY = {
   recover: 0.8,
 } as const;
 
-export const REPLAY = {
-  /** Tiempo en que no se puede saltar la repetición, para no hacerlo por accidente. */
-  skipDelay: 1,
+export const IDOL = {
+  width: 14,
+  height: 18,
+  speed: 200,
+  /** Pasos de la grabación que avanza el fantasma por cada paso real. */
+  ghostSpeed: 2,
+  /** El fantasma espera a que el jugador mueva al ídolo, pero no más que esto. */
+  maxWait: 4,
+  /** Tiempo real que tiene cada herido desde que el fantasma lo golpea. */
+  woundClock: 2.5,
+  healTime: 1,
+  /** Distancia entre los centros del ídolo y del herido. Alcanza con el dedo en cualquier parte de la persona. */
+  healReach: 40,
+  /** Si nadie salió herido, el recorrido no dura más que esto. */
+  peacefulTour: 10,
+  /** El ídolo queda por encima del dedo, para que no lo tape. */
+  fingerOffset: 24,
+  /** Zona central en la que el ídolo se mueve sin arrastrar la cámara. */
+  cameraZone: { width: 160, height: 120 },
+  /** Pausa para ver cómo quedó el último herido antes del cierre. */
+  endDelay: 0.8,
+  /** Lo que tarda la cámara en llegar a la fogata. */
+  endPan: 0.7,
+  /** Tiempo en que un toque no sale del cierre, para no hacerlo por accidente. */
+  endLock: 1,
 } as const;
 
 /** Controles táctiles, en píxeles del juego. `zone` es el área que responde, mayor que el dibujo. */

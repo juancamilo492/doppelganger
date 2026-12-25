@@ -2,8 +2,15 @@
 export const TEXTS = {
   jumpButton: 'Saltar',
   strikeButton: 'Golpear',
-  replayTitle: 'Así fue tu recorrido',
-  replayAgain: 'Toca para jugar otra vez',
+  flyTouch: 'Arrastra el dedo para volar',
+  flyMouse: 'Vuela con el mouse o con las flechas',
+  /** Cierre provisional, según lo peor que haya pasado. En el bloque 1c lo reemplaza la fogata. */
+  ending: {
+    safe: 'Todos siguen en pie',
+    wounded: 'Alguien quedó herido',
+    dead: 'Alguien murió',
+  },
+  playAgain: 'Toca para jugar otra vez',
   resume: 'Toca para seguir',
   rotate: 'Gira el celular',
 } as const;

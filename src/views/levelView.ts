@@ -1,24 +1,26 @@
 import Phaser from 'phaser';
 import { TILE } from '../config/balance';
+import type { Point } from '../core/flight';
 import type { Level, TileKind } from '../core/level';
+import { SCENERY, type Gaze } from './gaze';
 import { PALETTE } from './palette';
 
-const TEXTURE = 'level-tiles';
 const PLATFORM_THICKNESS = 5;
 
 /** Índice de cada casilla en la textura. -1 es vacío para Phaser. */
 export const TILE_INDEX: Record<TileKind, number> = { empty: -1, solid: 0, platform: 1 };
 
-/** Dibuja el suelo y la fogata. Devuelve la capa para que el juego le agregue colisiones. */
-export function createLevelView(scene: Phaser.Scene, level: Level): Phaser.Tilemaps.TilemapLayer {
-  createTileTexture(scene);
+/** Dibuja el suelo y la fogata con los colores de una mirada. Devuelve la capa para que el juego le agregue colisiones. */
+export function createLevelView(scene: Phaser.Scene, level: Level, gaze: Gaze): Phaser.Tilemaps.TilemapLayer {
+  const texture = createTileTexture(scene, gaze);
+  scene.cameras.main.setBackgroundColor(SCENERY[gaze].background);
 
   const map = scene.make.tilemap({
     data: level.tiles.map((row) => row.map((tile) => TILE_INDEX[tile])),
     tileWidth: TILE,
     tileHeight: TILE,
   });
-  const tileset = map.addTilesetImage(TEXTURE);
+  const tileset = map.addTilesetImage(texture);
   const layer = tileset && map.createLayer(0, tileset, 0, 0);
   if (!layer) {
     throw new Error(`No se pudo dibujar el nivel "${level.id}"`);
@@ -32,7 +34,7 @@ export function createLevelView(scene: Phaser.Scene, level: Level): Phaser.Tilem
 }
 
 /** La cámara sigue al personaje y apoya el nivel en el borde inferior, donde están los controles. */
-export function followInLevel(scene: Phaser.Scene, level: Level, target: Phaser.GameObjects.Container): void {
+export function followInLevel(scene: Phaser.Scene, level: Level, target: Point): void {
   const camera = scene.cameras.main;
   const levelHeight = level.rows * TILE;
 
@@ -49,15 +51,19 @@ export function followInLevel(scene: Phaser.Scene, level: Level, target: Phaser.
   });
 }
 
-/** Las texturas son del juego, no de la escena: se crea una sola vez. */
-function createTileTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists(TEXTURE)) {
-    return;
+/** Las texturas son del juego, no de la escena: se crea una sola vez por mirada. */
+function createTileTexture(scene: Phaser.Scene, gaze: Gaze): string {
+  const key = `level-tiles-${gaze}`;
+  if (scene.textures.exists(key)) {
+    return key;
   }
+  const { ground, groundEdge } = SCENERY[gaze];
   const graphics = scene.make.graphics({}, false);
-  graphics.fillStyle(PALETTE.ground).fillRect(0, 0, TILE, TILE);
-  graphics.fillStyle(PALETTE.groundEdge).fillRect(0, 0, TILE, 2);
+  graphics.fillStyle(ground).fillRect(0, 0, TILE, TILE);
+  graphics.fillStyle(groundEdge).fillRect(0, 0, TILE, 2);
   graphics.fillStyle(PALETTE.platform).fillRect(TILE, 0, TILE, PLATFORM_THICKNESS);
-  graphics.generateTexture(TEXTURE, TILE * 2, TILE);
+  graphics.generateTexture(key, TILE * 2, TILE);
   graphics.destroy();
+
+  return key;
 }

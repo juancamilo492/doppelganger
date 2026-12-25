@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { KING, PHYSICS, VIEW } from './config/balance';
 import { jumpMotion } from './core/jump';
+import { IdolScene } from './scenes/IdolScene';
 import { LevelScene } from './scenes/LevelScene';
 import { PauseScene } from './scenes/PauseScene';
-import { ReplayScene } from './scenes/ReplayScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -26,7 +26,7 @@ const game = new Phaser.Game({
       gravity: { x: 0, y: jumpMotion(KING.jumpHeight, KING.jumpDuration).gravity },
     },
   },
-  scene: [LevelScene, ReplayScene, PauseScene],
+  scene: [LevelScene, IdolScene, PauseScene],
 });
 
 // Solo en desarrollo: Playwright no puede leer un canvas, así que consulta el juego por aquí.
